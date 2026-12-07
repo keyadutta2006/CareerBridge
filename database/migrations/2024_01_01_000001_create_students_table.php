@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('students', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('roll_number')->unique();
+            $table->string('course');
+            $table->string('department');
+            $table->string('batch')->nullable();
+            $table->decimal('cgpa', 3, 2)->nullable();
+            $table->text('skills')->nullable();
+            $table->string('resume_path')->nullable();
+            $table->text('about')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('students');
+    }
+};
