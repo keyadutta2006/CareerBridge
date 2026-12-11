@@ -51,5 +51,20 @@
             </div>
         @endforeach
     </div>
+
+    @if($placements->hasPages())
+        <div class="pagination-info mb-2 mt-3">
+            Showing {{ $placements->firstItem() }} to {{ $placements->lastItem() }} of {{ $placements->total() }} placements
+        </div>
+        <nav>
+            <ul class="pagination justify-content-center flex-wrap gap-1">
+                @foreach($placements->getUrlRange(1, $placements->lastPage()) as $page => $url)
+                    <li class="page-item {{ $page == $placements->currentPage() ? 'active' : '' }}">
+                        <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
+    @endif
 @endif
 @endsection

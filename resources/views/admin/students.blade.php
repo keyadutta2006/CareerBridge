@@ -68,9 +68,18 @@
         </tbody>
     </table>
 </div>
-{{ $students->links() }}
-
-<div class="pagination-info mt-2">
-    Showing {{ $students->firstItem() }} to {{ $students->lastItem() }} of {{ $students->total() }} results
-</div>
+@if($students->hasPages())
+    <div class="pagination-info mb-2 mt-3">
+        Showing {{ $students->firstItem() }} to {{ $students->lastItem() }} of {{ $students->total() }} students
+    </div>
+    <nav>
+        <ul class="pagination justify-content-center flex-wrap gap-1">
+            @foreach($students->getUrlRange(1, $students->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $students->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+@endif
 @endsection

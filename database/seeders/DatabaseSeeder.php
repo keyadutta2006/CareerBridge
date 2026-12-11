@@ -150,6 +150,15 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // Top up internships & placements to 85 each (varied types)
+        $this->call(BulkOpportunitySeeder::class);
+
+        // Top up registered students to 95 total
+        $this->call(BulkStudentSeeder::class);
+
+        // Top up registered companies to 500 total
+        $this->call(BulkCompanySeeder::class);
+
         // Applications: unchanged
         Application::create([
             'student_id' => $students[0]->id,
@@ -174,5 +183,8 @@ class DatabaseSeeder extends Seeder
             'status' => 'selected',
             'cover_letter' => 'Eager to join your team.',
         ]);
+
+        // Top up applications to 500 total
+        $this->call(BulkApplicationSeeder::class);
     }
 }

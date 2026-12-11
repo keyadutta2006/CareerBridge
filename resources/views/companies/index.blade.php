@@ -27,4 +27,19 @@
         <div class="col-12"><div class="alert alert-info">No companies yet.</div></div>
     @endforelse
 </div>
+
+@if($companies->hasPages())
+    <div class="pagination-info mb-2 mt-3">
+        Showing {{ $companies->firstItem() }} to {{ $companies->lastItem() }} of {{ $companies->total() }} companies
+    </div>
+    <nav>
+        <ul class="pagination justify-content-center flex-wrap gap-1">
+            @foreach($companies->getUrlRange(1, $companies->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $companies->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+@endif
 @endsection

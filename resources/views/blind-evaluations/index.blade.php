@@ -32,7 +32,7 @@
                 <tr>
                     <td>
                         @if($eval->application)
-                            <a href="{{ $eval->application->internship ? route('internships.show', $eval->application->internship) : route('placements.show', $eval->application->placement) }}">
+                            <a href="{{ $eval->application->internship ? route('internships.show', $eval->application->internship) : route('placements.show', $eval->application->placement) }}" class="text-dark text-decoration-none">
                                 {{ $eval->application->internship ? $eval->application->internship->title : $eval->application->placement->title }}
                             </a>
                         @else

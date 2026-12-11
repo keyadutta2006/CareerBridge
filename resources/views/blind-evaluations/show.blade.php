@@ -91,7 +91,7 @@
                 @if($blindEvaluation->application)
                 <dt class="col-sm-4 text-muted">Application</dt>
                 <dd class="col-sm-8">
-                    <a href="{{ $blindEvaluation->application->internship ? route('internships.show', $blindEvaluation->application->internship) : route('placements.show', $blindEvaluation->application->placement) }}">
+                    <a href="{{ $blindEvaluation->application->internship ? route('internships.show', $blindEvaluation->application->internship) : route('placements.show', $blindEvaluation->application->placement) }}" class="text-dark text-decoration-none">
                         {{ $blindEvaluation->application->internship ? $blindEvaluation->application->internship->title : $blindEvaluation->application->placement->title }}
                     </a>
                 </dd>

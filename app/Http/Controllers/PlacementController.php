@@ -13,9 +13,9 @@ class PlacementController extends Controller
         $user = $this->user();
 
         if ($user->isCompany()) {
-            $placements = Placement::where('company_id', $user->company?->id)->latest()->get();
+            $placements = Placement::with('company')->where('company_id', $user->company?->id)->latest()->paginate(9);
         } else {
-            $placements = Placement::where('is_published', true)->latest()->get();
+            $placements = Placement::with('company')->where('is_published', true)->latest()->paginate(9);
         }
 
         return view('placements.index', compact('placements'));

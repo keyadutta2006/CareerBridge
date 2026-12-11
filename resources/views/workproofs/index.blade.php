@@ -17,7 +17,8 @@
     </div>
 @else
     <div class="cb-table-card">
-        <table class="table mb-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
             <thead class="cb-table-head">
                 <tr>
                     <th>Title</th>
@@ -38,7 +39,7 @@
                     <td><span class="badge bg-primary-subtle text-primary">{{ ucfirst($wp->proof_type) }}</span></td>
                     <td>
                         @if($wp->application)
-                            <a href="{{ $wp->application->internship ? route('internships.show', $wp->application->internship) : route('placements.show', $wp->application->placement) }}">
+                            <a href="{{ $wp->application->internship ? route('internships.show', $wp->application->internship) : route('placements.show', $wp->application->placement) }}" class="text-dark text-decoration-none">
                                 {{ $wp->application->internship ? $wp->application->internship->title : $wp->application->placement->title }}
                             </a>
                         @else
@@ -62,8 +63,14 @@
                     </td>
                     <td class="text-end">
                         <a href="{{ route('workproofs.show', $wp) }}" class="btn btn-sm btn-outline-primary">View</a>
-                        @if(auth()->user()->isAdmin() && $wp->status === 'pending')
-                            <a href="#" class="btn btn-sm btn-outline-success ms-1" data-bs-toggle="modal" data-bs-target="#verifyModal{{ $wp->id }}">Verify</a>
+                        @if(auth()->user()->isAdmin())
+                            <form method="POST" action="{{ route('workproofs.verify', $wp) }}" class="d-inline ms-1">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $wp->status === 'verified' ? 'rejected' : 'verified' }}">
+                                <button type="submit" class="btn btn-sm btn-outline-{{ $wp->status === 'verified' ? 'danger' : 'success' }}">
+                                    {{ $wp->status === 'verified' ? 'Reject' : 'Verify' }}
+                                </button>
+                            </form>
                         @endif
                     </td>
                 </tr>
@@ -73,6 +80,7 @@
     </div>
 
     {{ $workproofs->links() }}
+</div>
 @endif
 
 @if(auth()->user()->isAdmin())
@@ -86,7 +94,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <form method="POST" action="{{ route('workproofs.verify', $wp) }}">
-                        @csrf
+                        @csrf @method('PATCH')
                         <div class="modal-body">
                             <div class="mb-3">
                                 <label class="form-label">Status</label>

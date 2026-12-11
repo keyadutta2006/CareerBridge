@@ -52,5 +52,20 @@
             </div>
         @endforeach
     </div>
+
+    @if($internships->hasPages())
+        <div class="pagination-info mb-2 mt-3">
+            Showing {{ $internships->firstItem() }} to {{ $internships->lastItem() }} of {{ $internships->total() }} internships
+        </div>
+        <nav>
+            <ul class="pagination justify-content-center flex-wrap gap-1">
+                @foreach($internships->getUrlRange(1, $internships->lastPage()) as $page => $url)
+                    <li class="page-item {{ $page == $internships->currentPage() ? 'active' : '' }}">
+                        <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
+    @endif
 @endif
 @endsection

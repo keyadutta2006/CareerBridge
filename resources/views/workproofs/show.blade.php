@@ -5,13 +5,24 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="mb-0">{{ $workproof->title }}</h3>
-    <a href="{{ route('workproofs.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    <div class="d-flex gap-2">
+        @if(auth()->user()->isAdmin())
+            <form method="POST" action="{{ route('workproofs.verify', $workproof) }}" class="d-inline">
+                @csrf @method('PATCH')
+                <input type="hidden" name="status" value="{{ $workproof->status === 'verified' ? 'rejected' : 'verified' }}">
+                <button type="submit" class="btn btn-sm btn-{{ $workproof->status === 'verified' ? 'danger' : 'success' }}">
+                    {{ $workproof->status === 'verified' ? 'Reject' : 'Verify' }}
+                </button>
+            </form>
+        @endif
+        <a href="{{ route('workproofs.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="cb-card p-4 mb-4">
-            <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
                 <span class="cb-badge bg-primary-subtle text-primary">{{ ucfirst($workproof->proof_type) }}</span>
                 <span class="cb-badge 
                     @if($workproof->status === 'verified') cb-badge-success
@@ -50,9 +61,9 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="cb-card p-4">
+        <div class="cb-card p-4 h-100 d-flex flex-column">
             <h6 class="mb-3">Details</h6>
-            <dl class="row mb-0 small">
+            <dl class="row mb-0 small flex-grow-1">
                 <dt class="col-sm-4 text-muted">Student</dt>
                 <dd class="col-sm-8">{{ $workproof->student->user->name }}</dd>
                 
@@ -62,7 +73,7 @@
                 @if($workproof->application)
                 <dt class="col-sm-4 text-muted">Application</dt>
                 <dd class="col-sm-8">
-                    <a href="{{ $workproof->application->internship ? route('internships.show', $workproof->application->internship) : route('placements.show', $workproof->application->placement) }}">
+                    <a href="{{ $workproof->application->internship ? route('internships.show', $workproof->application->internship) : route('placements.show', $workproof->application->placement) }}" class="text-dark text-decoration-none">
                         {{ $workproof->application->internship ? $workproof->application->internship->title : $workproof->application->placement->title }}
                     </a>
                 </dd>

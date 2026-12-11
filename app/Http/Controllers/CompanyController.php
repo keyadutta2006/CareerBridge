@@ -9,7 +9,7 @@ class CompanyController extends Controller
 {
     public function index()
     {
-        $companies = Company::with('user')->latest()->get();
+        $companies = Company::with('user')->latest()->paginate(50);
 
         return view('companies.index', compact('companies'));
     }

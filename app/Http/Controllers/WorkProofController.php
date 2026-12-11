@@ -35,24 +35,32 @@ class WorkProofController extends Controller
     {
         $user = $this->user();
         
-        if (!$user->isStudent()) {
+        if (!$user->isStudent() && !$user->isAdmin()) {
             abort(403);
         }
 
-        $student = $user->student;
-        $applications = Application::where('student_id', $student->id)
-            ->whereIn('status', ['shortlisted', 'selected'])
-            ->with(['internship.company', 'placement.company'])
-            ->get();
+        if ($user->isStudent()) {
+            $student = $user->student;
+            $applications = Application::where('student_id', $student->id)
+                ->whereIn('status', ['shortlisted', 'selected'])
+                ->with(['internship.company', 'placement.company'])
+                ->get();
+            $students = collect([$student]);
+        } else {
+            $students = \App\Models\Student::with('user')->get();
+            $applications = Application::whereIn('status', ['shortlisted', 'selected'])
+                ->with(['internship.company', 'placement.company', 'student.user'])
+                ->get();
+        }
 
-        return view('workproofs.create', compact('applications'));
+        return view('workproofs.create', compact('applications', 'students'));
     }
 
     public function store(Request $request)
     {
         $user = $this->user();
         
-        if (!$user->isStudent()) {
+        if (!$user->isStudent() && !$user->isAdmin()) {
             abort(403);
         }
 
@@ -64,10 +72,17 @@ class WorkProofController extends Controller
             'file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ]);
 
-        $student = $user->student;
+        if ($user->isStudent()) {
+            $studentId = $user->student->id;
+        } else {
+            $validated = array_merge($validated, $request->validate([
+                'student_id' => 'required|exists:students,id',
+            ]));
+            $studentId = $validated['student_id'];
+        }
         
         $data = [
-            'student_id' => $student->id,
+            'student_id' => $studentId,
             'application_id' => $validated['application_id'] ?? null,
             'title' => $validated['title'],
             'description' => $validated['description'],

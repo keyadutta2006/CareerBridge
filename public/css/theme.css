@@ -228,7 +228,8 @@ body.cb-body {
 }
 main.cb-main {
     flex: 1 0 auto;
-    padding: 2.5rem 0;
+    padding: 2.5rem 0 8rem;
+    min-height: calc(100vh - 200px);
 }
 
 /* ---------- Bootstrap overrides to match theme ---------- */
@@ -436,6 +437,7 @@ body.cb-auth {
     font-size: 0.875rem;
     color: var(--cb-muted);
     margin-bottom: 0.5rem;
+    padding-left: 1rem;
 }
 
 /* ---------- Admin Pages ---------- */
@@ -560,6 +562,11 @@ body.cb-auth {
     background: rgba(5, 150, 105, 0.12);
     color: #047857;
     border: 1px solid rgba(5, 150, 105, 0.2);
+}
+.cb-badge-danger {
+    background: rgba(220, 38, 38, 0.12);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.2);
 }
 .cb-badge-warning {
     background: rgba(217, 119, 6, 0.12);

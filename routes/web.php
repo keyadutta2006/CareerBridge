@@ -89,8 +89,8 @@ Route::middleware('auth')->group(function () {
 
     // WorkProof (Module 1)
     Route::get('/workproofs', [WorkProofController::class, 'index'])->name('workproofs.index');
-    Route::get('/workproofs/create', [WorkProofController::class, 'create'])->middleware('role:student')->name('workproofs.create');
-    Route::post('/workproofs', [WorkProofController::class, 'store'])->middleware('role:student')->name('workproofs.store');
+    Route::get('/workproofs/create', [WorkProofController::class, 'create'])->middleware('role:student,admin')->name('workproofs.create');
+    Route::post('/workproofs', [WorkProofController::class, 'store'])->middleware('role:student,admin')->name('workproofs.store');
     Route::get('/workproofs/{workproof}', [WorkProofController::class, 'show'])->name('workproofs.show');
     Route::patch('/workproofs/{workproof}/verify', [WorkProofController::class, 'verify'])->middleware('role:admin')->name('workproofs.verify');
     Route::delete('/workproofs/{workproof}', [WorkProofController::class, 'destroy'])->name('workproofs.destroy');
@@ -152,6 +152,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/placements/{placement}/toggle', [AdminController::class, 'togglePlacement'])->name('placements.toggle');
         Route::delete('/placements/{placement}', [AdminController::class, 'destroyPlacement'])->name('placements.destroy');
         Route::get('/applications', [AdminController::class, 'applications'])->name('applications');
+        Route::get('/create-admin', [AdminController::class, 'createAdmin'])->name('create-admin');
+        Route::post('/create-admin', [AdminController::class, 'storeAdmin'])->name('store-admin');
         Route::patch('/users/{user}/toggle', [AdminController::class, 'toggleUserStatus'])->name('users.toggle');
     });
 });

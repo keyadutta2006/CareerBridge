@@ -13,15 +13,15 @@ class ApplicationController extends Controller
 
         if ($user->isStudent()) {
             $applications = Application::with(['internship.company', 'placement.company'])
-                ->where('student_id', $user->student?->id)->latest()->get();
+                ->where('student_id', $user->student?->id)->latest()->paginate(50);
         } elseif ($user->isCompany()) {
             $companyId = $user->company?->id;
             $applications = Application::with(['student.user', 'internship', 'placement'])
                 ->whereHas('internship', fn ($q) => $q->where('company_id', $companyId))
                 ->orWhereHas('placement', fn ($q) => $q->where('company_id', $companyId))
-                ->latest()->get();
+                ->latest()->paginate(50);
         } else {
-            $applications = Application::with(['student.user', 'internship', 'placement'])->latest()->get();
+            $applications = Application::with(['student.user', 'internship', 'placement'])->latest()->paginate(50);
         }
 
         return view('applications.index', compact('applications'));
@@ -78,6 +78,14 @@ class ApplicationController extends Controller
         ]);
 
         $application->update($data);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Application updated successfully.',
+                'status' => $application->status
+            ]);
+        }
 
         return back()->with('success', 'Application updated successfully.');
     }

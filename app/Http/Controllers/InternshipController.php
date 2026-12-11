@@ -13,9 +13,9 @@ class InternshipController extends Controller
         $user = $this->user();
 
         if ($user->isCompany()) {
-            $internships = Internship::where('company_id', $user->company?->id)->latest()->get();
+            $internships = Internship::with('company')->where('company_id', $user->company?->id)->latest()->paginate(9);
         } else {
-            $internships = Internship::where('is_published', true)->latest()->get();
+            $internships = Internship::with('company')->where('is_published', true)->latest()->paginate(9);
         }
 
         return view('internships.index', compact('internships'));

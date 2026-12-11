@@ -12,14 +12,29 @@
     <form method="POST" action="{{ route('workproofs.store') }}" enctype="multipart/form-data">
         @csrf
         
+        @if(auth()->user()->isAdmin())
+            <div class="mb-3">
+                <label class="form-label">Student <span class="text-danger">*</span></label>
+                <select name="student_id" class="form-select" required id="studentSelect">
+                    <option value="">Select a student...</option>
+                    @foreach($students as $student)
+                        <option value="{{ $student->id }}">{{ $student->user->name }} ({{ $student->user->email }})</option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+        
         <div class="mb-3">
             <label class="form-label">Application (Optional)</label>
-            <select name="application_id" class="form-select">
+            <select name="application_id" class="form-select" id="applicationSelect">
                 <option value="">Select an application...</option>
                 @foreach($applications as $app)
-                    <option value="{{ $app->id }}">
+                    <option value="{{ $app->id }}" 
+                        @if(isset($studentId) && $app->student_id != $studentId) style="display:none" @endif
+                        data-student-id="{{ $app->student_id }}">
                         {{ $app->internship ? $app->internship->title : $app->placement->title }} 
                         ({{ $app->internship ? 'Internship' : 'Placement' }})
+                        @if($app->student) - {{ $app->student->user->name }} @endif
                     </option>
                 @endforeach
             </select>
@@ -58,4 +73,29 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const studentSelect = document.getElementById('studentSelect');
+    const applicationSelect = document.getElementById('applicationSelect');
+    
+    if (studentSelect && applicationSelect) {
+        studentSelect.addEventListener('change', function() {
+            const studentId = this.value;
+            const options = applicationSelect.querySelectorAll('option[data-student-id]');
+            
+            options.forEach(function(option) {
+                if (!studentId || option.dataset.studentId === studentId) {
+                    option.style.display = '';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+            
+            // Reset application selection
+            applicationSelect.value = '';
+        });
+    }
+});
+</script>
 @endsection

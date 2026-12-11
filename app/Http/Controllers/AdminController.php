@@ -9,6 +9,7 @@ use App\Models\Placement;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -32,10 +33,30 @@ class AdminController extends Controller
                 : 0,
         ];
 
-        $recentApplications = Application::with(['student.user', 'internship', 'placement'])
-            ->latest()->take(10)->get();
+        return view('admin.dashboard', compact('stats'));
+    }
 
-        return view('admin.dashboard', compact('stats', 'recentApplications'));
+    public function createAdmin()
+    {
+        return view('admin.create-admin');
+    }
+
+    public function storeAdmin(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'password' => ['required', 'min:6', 'confirmed'],
+        ]);
+
+        User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'role' => 'admin',
+        ]);
+
+        return redirect()->route('admin.create-admin')->with('success', 'New admin account created successfully.');
     }
 
     public function students()
@@ -47,22 +68,73 @@ class AdminController extends Controller
 
     public function companies()
     {
-        $companies = Company::with('user')->latest()->paginate(20);
+        $companies = Company::with('user')->latest()->paginate(50);
 
         return view('admin.companies', compact('companies'));
     }
 
-    public function vacancies()
+    public function vacancies(Request $request)
     {
-        $internships = Internship::with('company')->latest()->get();
-        $placements = Placement::with('company')->latest()->get();
+        $location = $request->get('location');
+        
+        $internships = Internship::with('company')->latest()
+            ->when($location, fn($q) => $q->where('location', 'like', "%{$location}%"))
+            ->paginate(5, ['*'], 'internship_page');
+            
+        $placements = Placement::with('company')->latest()
+            ->when($location, fn($q) => $q->where('location', 'like', "%{$location}%"))
+            ->paginate(5, ['*'], 'placement_page');
 
-        return view('admin.vacancies', compact('internships', 'placements'));
+        return view('admin.vacancies', compact('internships', 'placements', 'location'));
     }
 
-    public function applications()
+    public function applications(Request $request)
     {
-        $applications = Application::with(['student.user', 'internship', 'placement'])->latest()->paginate(20);
+        $query = Application::with(['student.user', 'internship', 'placement'])->latest();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->whereHas('student.user', function($sq) use ($search) {
+                    $sq->where('name', 'like', "%{$search}%")
+                       ->orWhere('email', 'like', "%{$search}%");
+                })
+                ->orWhereHas('internship', function($sq) use ($search) {
+                    $sq->where('title', 'like', "%{$search}%")
+                       ->orWhereHas('company', function($cq) use ($search) {
+                           $cq->where('name', 'like', "%{$search}%");
+                       });
+                })
+                ->orWhereHas('placement', function($sq) use ($search) {
+                    $sq->where('title', 'like', "%{$search}%")
+                       ->orWhereHas('company', function($cq) use ($search) {
+                           $cq->where('name', 'like', "%{$search}%");
+                       });
+                });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('type')) {
+            if ($request->type === 'internship') {
+                $query->whereNotNull('internship_id');
+            } elseif ($request->type === 'placement') {
+                $query->whereNotNull('placement_id');
+            }
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        $applications = $query->paginate(50)->appends($request->query());
 
         return view('admin.applications', compact('applications'));
     }

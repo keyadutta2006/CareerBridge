@@ -24,5 +24,5 @@
     </div>
     <button class="btn btn-cb w-100 py-2">Login</button>
 </form>
-<p class="text-center mt-2 mb-0 small">No account? <a href="{{ route('register') }}">Register</a></p>
+<p class="text-center mt-2 mb-0 small">No account? <a href="{{ route('register') }}" class="text-dark text-decoration-none">Register</a></p>
 @endsection

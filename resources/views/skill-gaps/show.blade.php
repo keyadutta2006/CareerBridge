@@ -27,11 +27,11 @@
         <div class="cb-card p-4 mb-4">
             <h5 class="mb-3">Your Skills ({{ count($skillGap->student_skills) }})</h5>
             <div class="d-flex flex-wrap gap-2">
-                @foreach($skillGap->student_skills as $skill)
+                @forelse($skillGap->student_skills as $skill)
                     <span class="badge bg-success-subtle text-success">{{ $skill }}</span>
-                @endforeach
                 @empty
                     <span class="text-muted">No skills listed</span>
+                @endforelse
             </div>
         </div>
 
