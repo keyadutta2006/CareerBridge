@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PlacementRequest;
 use App\Models\Application;
 use App\Models\Placement;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class PlacementController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $user = $this->user();
 
@@ -21,22 +23,14 @@ class PlacementController extends Controller
         return view('placements.index', compact('placements'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('placements.create');
     }
 
-    public function store(Request $request)
+    public function store(PlacementRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'location' => ['nullable', 'string', 'max:255'],
-            'salary_package' => ['nullable', 'numeric', 'min:0'],
-            'eligibility' => ['nullable', 'string', 'max:255'],
-            'skills' => ['nullable', 'string', 'max:1000'],
-            'deadline' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         Placement::create(array_merge($data, [
             'company_id' => $this->user()->company?->id,
@@ -46,7 +40,7 @@ class PlacementController extends Controller
         return redirect()->route('placements.index')->with('success', 'Placement posted successfully.');
     }
 
-    public function show(Placement $placement)
+    public function show(Placement $placement): View
     {
         $placement->load('company');
         $applied = Application::where('student_id', $this->user()->student?->id)
@@ -55,46 +49,35 @@ class PlacementController extends Controller
         return view('placements.show', compact('placement', 'applied'));
     }
 
-    public function edit(Placement $placement)
+    public function edit(Placement $placement): View
     {
-        abort_unless($placement->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($placement);
 
         return view('placements.edit', compact('placement'));
     }
 
-    public function update(Request $request, Placement $placement)
+    public function update(PlacementRequest $request, Placement $placement): RedirectResponse
     {
-        abort_unless($placement->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($placement);
 
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'location' => ['nullable', 'string', 'max:255'],
-            'salary_package' => ['nullable', 'numeric', 'min:0'],
-            'eligibility' => ['nullable', 'string', 'max:255'],
-            'skills' => ['nullable', 'string', 'max:1000'],
-            'deadline' => ['nullable', 'date'],
-        ]);
-
-        $placement->update($data);
+        $placement->update($request->validated());
 
         return redirect()->route('placements.index')->with('success', 'Placement updated.');
     }
 
-    public function toggle(Placement $placement)
+    public function toggle(Placement $placement): RedirectResponse
     {
-        abort_unless($placement->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($placement);
+        $isPublished = $this->togglePublished($placement);
 
-        $placement->update(['is_published' => ! $placement->is_published]);
-
-        return back()->with('success', $placement->is_published
+        return back()->with('success', $isPublished
             ? 'Placement activated.'
             : 'Placement deactivated.');
     }
 
-    public function destroy(Placement $placement)
+    public function destroy(Placement $placement): RedirectResponse
     {
-        abort_unless($placement->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($placement);
         $placement->delete();
 
         return redirect()->route('placements.index')->with('success', 'Placement deleted.');

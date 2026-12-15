@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
-use App\Models\Student;
-use App\Models\User;
+use App\Services\UserRegistrationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
-    public function show()
+    public function show(): View
     {
         return view('auth.register');
     }
 
-    public function register(Request $request)
+    public function register(
+        Request $request,
+        UserRegistrationService $registrationService
+    ): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -33,26 +35,10 @@ class RegisterController extends Controller
             }
         }
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => $data['role'],
+        $registrationService->register($data, [
+            'course' => $request->input('course', 'B.Tech'),
+            'department' => $request->input('department', 'Computer Science'),
         ]);
-
-        if ($data['role'] === 'student') {
-            Student::create([
-                'user_id' => $user->id,
-                'roll_number' => 'STU'.$user->id,
-                'course' => $request->input('course', 'B.Tech'),
-                'department' => $request->input('department', 'Computer Science'),
-            ]);
-        } elseif ($data['role'] === 'company') {
-            Company::create([
-                'user_id' => $user->id,
-                'name' => $data['name'],
-            ]);
-        }
 
         return redirect()->route('login')->with('success', 'Registration successful! Please login.');
     }

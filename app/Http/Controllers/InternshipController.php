@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\InternshipRequest;
 use App\Models\Application;
 use App\Models\Internship;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class InternshipController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $user = $this->user();
 
@@ -21,24 +23,14 @@ class InternshipController extends Controller
         return view('internships.index', compact('internships'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('internships.create');
     }
 
-    public function store(Request $request)
+    public function store(InternshipRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'location' => ['nullable', 'string', 'max:255'],
-            'type' => ['required', 'in:internship,part-time,full-time'],
-            'duration' => ['nullable', 'string', 'max:255'],
-            'stipend' => ['nullable', 'numeric', 'min:0'],
-            'eligibility' => ['nullable', 'string', 'max:255'],
-            'skills' => ['nullable', 'string', 'max:1000'],
-            'deadline' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         Internship::create(array_merge($data, [
             'company_id' => $this->user()->company?->id,
@@ -48,7 +40,7 @@ class InternshipController extends Controller
         return redirect()->route('internships.index')->with('success', 'Internship posted successfully.');
     }
 
-    public function show(Internship $internship)
+    public function show(Internship $internship): View
     {
         $internship->load('company');
         $applied = Application::where('student_id', $this->user()->student?->id)
@@ -57,48 +49,35 @@ class InternshipController extends Controller
         return view('internships.show', compact('internship', 'applied'));
     }
 
-    public function edit(Internship $internship)
+    public function edit(Internship $internship): View
     {
-        abort_unless($internship->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($internship);
 
         return view('internships.edit', compact('internship'));
     }
 
-    public function update(Request $request, Internship $internship)
+    public function update(InternshipRequest $request, Internship $internship): RedirectResponse
     {
-        abort_unless($internship->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($internship);
 
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'location' => ['nullable', 'string', 'max:255'],
-            'type' => ['required', 'in:internship,part-time,full-time'],
-            'duration' => ['nullable', 'string', 'max:255'],
-            'stipend' => ['nullable', 'numeric', 'min:0'],
-            'eligibility' => ['nullable', 'string', 'max:255'],
-            'skills' => ['nullable', 'string', 'max:1000'],
-            'deadline' => ['nullable', 'date'],
-        ]);
-
-        $internship->update($data);
+        $internship->update($request->validated());
 
         return redirect()->route('internships.index')->with('success', 'Internship updated.');
     }
 
-    public function toggle(Internship $internship)
+    public function toggle(Internship $internship): RedirectResponse
     {
-        abort_unless($internship->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($internship);
+        $isPublished = $this->togglePublished($internship);
 
-        $internship->update(['is_published' => ! $internship->is_published]);
-
-        return back()->with('success', $internship->is_published
+        return back()->with('success', $isPublished
             ? 'Internship activated.'
             : 'Internship deactivated.');
     }
 
-    public function destroy(Internship $internship)
+    public function destroy(Internship $internship): RedirectResponse
     {
-        abort_unless($internship->company_id === $this->user()->company?->id, 403);
+        $this->authorizeCompanyOwner($internship);
         $internship->delete();
 
         return redirect()->route('internships.index')->with('success', 'Internship deleted.');

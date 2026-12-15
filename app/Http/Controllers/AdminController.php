@@ -9,12 +9,17 @@ use App\Models\Placement;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(): View
     {
+        $applicationCount = Application::count();
+        $selectedApplicationCount = Application::where('status', 'selected')->count();
+
         $stats = [
             'students' => Student::count(),
             'verifiedStudents' => Student::where('is_verified', true)->count(),
@@ -25,23 +30,23 @@ class AdminController extends Controller
             'placements' => Placement::count(),
             'activeVacancies' => Internship::where('is_published', true)->count()
                 + Placement::where('is_published', true)->count(),
-            'applications' => Application::count(),
+            'applications' => $applicationCount,
             'shortlisted' => Application::where('status', 'shortlisted')->count(),
-            'selected' => Application::where('status', 'selected')->count(),
-            'placementRate' => Application::count() > 0
-                ? round(Application::where('status', 'selected')->count() / Application::count() * 100, 1)
+            'selected' => $selectedApplicationCount,
+            'placementRate' => $applicationCount > 0
+                ? round($selectedApplicationCount / $applicationCount * 100, 1)
                 : 0,
         ];
 
         return view('admin.dashboard', compact('stats'));
     }
 
-    public function createAdmin()
+    public function createAdmin(): View
     {
         return view('admin.create-admin');
     }
 
-    public function storeAdmin(Request $request)
+    public function storeAdmin(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -59,21 +64,21 @@ class AdminController extends Controller
         return redirect()->route('admin.create-admin')->with('success', 'New admin account created successfully.');
     }
 
-    public function students()
+    public function students(): View
     {
         $students = Student::with('user')->latest()->paginate(20);
 
         return view('admin.students', compact('students'));
     }
 
-    public function companies()
+    public function companies(): View
     {
         $companies = Company::with('user')->latest()->paginate(50);
 
         return view('admin.companies', compact('companies'));
     }
 
-    public function vacancies(Request $request)
+    public function vacancies(Request $request): View
     {
         $location = $request->get('location');
         
@@ -88,7 +93,7 @@ class AdminController extends Controller
         return view('admin.vacancies', compact('internships', 'placements', 'location'));
     }
 
-    public function applications(Request $request)
+    public function applications(Request $request): View
     {
         $query = Application::with(['student.user', 'internship', 'placement'])->latest();
 
@@ -139,7 +144,7 @@ class AdminController extends Controller
         return view('admin.applications', compact('applications'));
     }
 
-    public function toggleUserStatus(User $user)
+    public function toggleUserStatus(User $user): RedirectResponse
     {
         abort_unless($this->user()->id !== $user->id, 422, 'You cannot change your own status.');
 
@@ -148,35 +153,35 @@ class AdminController extends Controller
         return back()->with('success', $user->is_active ? 'Account activated.' : 'Account suspended.');
     }
 
-    public function toggleStudentVerification(Student $student)
+    public function toggleStudentVerification(Student $student): RedirectResponse
     {
         $student->update(['is_verified' => ! $student->is_verified]);
 
         return back()->with('success', $student->is_verified ? 'Student verified.' : 'Student verification removed.');
     }
 
-    public function toggleInternship(Internship $internship)
+    public function toggleInternship(Internship $internship): RedirectResponse
     {
         $internship->update(['is_published' => ! $internship->is_published]);
 
         return back()->with('success', $internship->is_published ? 'Internship activated.' : 'Internship deactivated.');
     }
 
-    public function destroyInternship(Internship $internship)
+    public function destroyInternship(Internship $internship): RedirectResponse
     {
         $internship->delete();
 
         return back()->with('success', 'Internship deleted.');
     }
 
-    public function togglePlacement(Placement $placement)
+    public function togglePlacement(Placement $placement): RedirectResponse
     {
         $placement->update(['is_published' => ! $placement->is_published]);
 
         return back()->with('success', $placement->is_published ? 'Placement activated.' : 'Placement deactivated.');
     }
 
-    public function destroyPlacement(Placement $placement)
+    public function destroyPlacement(Placement $placement): RedirectResponse
     {
         $placement->delete();
 

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuidAndSoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WorkProof extends Model
 {
+    use HasPublicUuidAndSoftDeletes;
+
     protected $table = 'workproofs';
     
     protected $fillable = [

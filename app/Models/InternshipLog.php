@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuidAndSoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InternshipLog extends Model
 {
+    use HasPublicUuidAndSoftDeletes;
+
     protected $fillable = [
         'application_id',
         'student_id',
