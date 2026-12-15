@@ -2,9 +2,15 @@
 
 namespace App\Models\Concerns;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
+/**
+ * @mixin Model
+ *
+ * @method static void creating(callable $callback)
+ */
 trait HasPublicUuidAndSoftDeletes
 {
     use SoftDeletes;
